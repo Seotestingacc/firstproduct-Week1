@@ -13,6 +13,20 @@
       --accent: #6aa6ff;
       --border: rgba(255,255,255,0.08);
       --shadow: 0 10px 30px rgba(0,0,0,0.35);
+      --radial-bg: radial-gradient(1200px 600px at 20% 0%, #162447 0%, var(--bg) 55%),
+                   radial-gradient(900px 500px at 100% 20%, #1a2a5a 0%, transparent 60%);
+    }
+
+    html[data-theme='light'] {
+      --bg: #f5f8ff;
+      --card: #ffffff;
+      --text: #0b1220;
+      --muted: #5a647c;
+      --accent: #0055ff;
+      --border: rgba(0,0,0,0.1);
+      --shadow: 0 10px 30px rgba(0,20,80,0.1);
+      --radial-bg: radial-gradient(1200px 600px at 20% 0%, #d0e0ff 0%, var(--bg) 55%),
+                   radial-gradient(900px 500px at 100% 20%, #d5e5ff 0%, transparent 60%);
     }
 
     * { box-sizing: border-box; }
@@ -20,13 +34,13 @@
     body {
       margin: 0;
       font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans KR", Arial, sans-serif;
-      background: radial-gradient(1200px 600px at 20% 0%, #162447 0%, var(--bg) 55%),
-                  radial-gradient(900px 500px at 100% 20%, #1a2a5a 0%, transparent 60%);
+      background: var(--radial-bg);
       color: var(--text);
       min-height: 100vh;
       display: grid;
       place-items: center;
       padding: 24px;
+      transition: background .3s ease, color .3s ease;
     }
 
     .wrap {
@@ -41,6 +55,10 @@
       border-radius: 16px;
       padding: 18px;
       box-shadow: var(--shadow);
+      transition: background .3s ease, border-color .3s ease;
+    }
+    html[data-theme='light'] .card {
+      background: var(--card);
     }
 
     h1 {
@@ -73,11 +91,19 @@
       border-radius: 12px;
       cursor: pointer;
       font-weight: 600;
-      transition: transform .08s ease, background .15s ease, border-color .15s ease;
+      transition: transform .08s ease, background .15s ease, border-color .15s ease, color .15s ease;
     }
 
     button:hover { background: rgba(255,255,255,0.10); border-color: rgba(255,255,255,0.14); }
     button:active { transform: translateY(1px); }
+
+    html[data-theme='light'] button {
+      background: rgba(0,0,0,0.03);
+    }
+    html[data-theme='light'] button:hover {
+      background: rgba(0,0,0,0.06);
+      border-color: rgba(0,0,0,0.15);
+    }
 
     .primary {
       background: linear-gradient(180deg, rgba(106,166,255,0.35) 0%, rgba(106,166,255,0.15) 100%);
@@ -87,6 +113,16 @@
     .primary:hover {
       background: linear-gradient(180deg, rgba(106,166,255,0.45) 0%, rgba(106,166,255,0.20) 100%);
       border-color: rgba(106,166,255,0.55);
+    }
+
+    html[data-theme='light'] .primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: white;
+    }
+    html[data-theme='light'] .primary:hover {
+      background: #0044dd;
+      border-color: transparent;
     }
 
     .badge {
@@ -100,6 +136,9 @@
       color: var(--muted);
       font-size: 12px;
       margin-left: 8px;
+    }
+    html[data-theme='light'] .badge {
+      background: rgba(0,0,0,0.05);
     }
 
     .grid {
@@ -120,6 +159,9 @@
       padding: 12px;
       display: grid;
       gap: 10px;
+    }
+    html[data-theme='light'] .set-card {
+      background: rgba(0,0,0,0.02);
     }
 
     .set-head {
@@ -158,6 +200,9 @@
       transform: translateY(0);
       animation: pop .18s ease-out;
       user-select: none;
+    }
+    html[data-theme='light'] .ball {
+      box-shadow: none;
     }
 
     @keyframes pop {
@@ -208,6 +253,9 @@
       border: 1px solid var(--border);
       background: rgba(255,255,255,0.03);
     }
+    html[data-theme='light'] .history li {
+      background: rgba(0,0,0,0.02);
+    }
 
     .history-top {
       display: flex;
@@ -246,6 +294,9 @@
       background: rgba(255,255,255,0.06);
       user-select: none;
     }
+    html[data-theme='light'] .mini {
+      box-shadow: none;
+    }
 
     .footer {
       text-align: center;
@@ -278,6 +329,7 @@
         <button class="primary" id="btnPick">5묶음 추천</button>
         <button id="btnCopyAll" title="현재 추천된 5묶음을 한 번에 복사">5묶음 전체 복사</button>
         <button id="btnClear">기록 삭제</button>
+        <button id="btnTheme">테마 전환</button>
       </div>
 
       <div class="grid" id="sets" aria-live="polite" aria-label="추천 번호 5묶음"></div>
@@ -355,6 +407,7 @@
     const btnPick = document.getElementById("btnPick");
     const btnCopyAll = document.getElementById("btnCopyAll");
     const btnClear = document.getElementById("btnClear");
+    const btnTheme = document.getElementById("btnTheme");
 
     const setsEl = document.getElementById("sets");
     const hintEl = document.getElementById("hint");
@@ -483,6 +536,34 @@
       renderHistory();
     }
 
+    // ===== 테마 =====
+    const THEME_KEY = "lotto_theme_v1";
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(THEME_KEY, theme);
+    }
+
+    function toggleTheme() {
+      const currentTheme = document.documentElement.getAttribute("data-theme") || 'dark';
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      applyTheme(newTheme);
+    }
+
+    btnTheme.addEventListener("click", toggleTheme);
+
+    // 초기 테마 설정 (페이지 로드 시)
+    function initTheme() {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      
+      if (savedTheme) {
+        applyTheme(savedTheme);
+      } else {
+        applyTheme(prefersDark ? 'dark' : 'light');
+      }
+    }
+
     // ===== 이벤트 =====
     btnPick.addEventListener("click", () => {
       current = pickFiveSets();
@@ -517,6 +598,7 @@
     });
 
     // 초기 렌더
+    initTheme();
     renderHistory();
   </script>
 </body>
