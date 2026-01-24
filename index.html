@@ -1,14 +1,523 @@
-ㅜ<!doctype html>
-<html lang="en">
+<!doctype html>
+<html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hello World</title>
-  <link href='/style.css' rel='stylesheet'>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>로또 번호 추천기 (5묶음 한 번에)</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #121b2d;
+      --text: #e9edf5;
+      --muted: #a7b0c3;
+      --accent: #6aa6ff;
+      --border: rgba(255,255,255,0.08);
+      --shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans KR", Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 20% 0%, #162447 0%, var(--bg) 55%),
+                  radial-gradient(900px 500px at 100% 20%, #1a2a5a 0%, transparent 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .wrap {
+      width: min(980px, 100%);
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.02) 100%), var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: 20px;
+      letter-spacing: -0.2px;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform .08s ease, background .15s ease, border-color .15s ease;
+    }
+
+    button:hover { background: rgba(255,255,255,0.10); border-color: rgba(255,255,255,0.14); }
+    button:active { transform: translateY(1px); }
+
+    .primary {
+      background: linear-gradient(180deg, rgba(106,166,255,0.35) 0%, rgba(106,166,255,0.15) 100%);
+      border-color: rgba(106,166,255,0.35);
+    }
+
+    .primary:hover {
+      background: linear-gradient(180deg, rgba(106,166,255,0.45) 0%, rgba(106,166,255,0.20) 100%);
+      border-color: rgba(106,166,255,0.55);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+      font-size: 12px;
+      margin-left: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 880px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .set-card {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      border-radius: 14px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .set-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .set-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      color: var(--text);
+    }
+
+    .balls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 46px;
+      align-items: center;
+    }
+
+    .ball {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.2);
+      transform: translateY(0);
+      animation: pop .18s ease-out;
+      user-select: none;
+    }
+
+    @keyframes pop {
+      from { transform: translateY(6px); opacity: .2; }
+      to   { transform: translateY(0); opacity: 1; }
+    }
+
+    .hint {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 880px) {
+      .row { grid-template-columns: 1.2fr 0.8fr; }
+    }
+
+    .history {
+      display: grid;
+      gap: 10px;
+    }
+
+    .history h2 {
+      font-size: 14px;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .history ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .history li {
+      display: grid;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-time {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .history-sets {
+      display: grid;
+      gap: 8px;
+    }
+
+    .history-set {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .mini {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.06);
+      user-select: none;
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    /* 번호 구간별 색상(선택) */
+    .r1 { background: rgba(255, 205, 86, 0.18); border-color: rgba(255, 205, 86, 0.35); }
+    .r2 { background: rgba(54, 162, 235, 0.18); border-color: rgba(54, 162, 235, 0.35); }
+    .r3 { background: rgba(255, 99, 132, 0.18); border-color: rgba(255, 99, 132, 0.35); }
+    .r4 { background: rgba(75, 192, 192, 0.18); border-color: rgba(75, 192, 192, 0.35); }
+    .r5 { background: rgba(153, 102, 255, 0.18); border-color: rgba(153, 102, 255, 0.35); }
+  </style>
 </head>
+
 <body>
-  <h1>Hello, world!</h1>
-  <button onclick="console.log('hello');">Press me</button>
-  <script defer type="text/javascript" src="/main.js"></script>
+  <div class="wrap">
+    <div class="card">
+      <h1>
+        로또 번호 추천기 (6/45)
+        <span class="badge" id="status">대기 중</span>
+      </h1>
+      <p class="sub">
+        버튼을 누르면 <b>한 번에 5묶음(5게임)</b>이 생성됩니다. 각 묶음은 1~45에서 6개를 중복 없이 뽑고, 오름차순으로 정렬합니다.
+      </p>
+
+      <div class="actions">
+        <button class="primary" id="btnPick">5묶음 추천</button>
+        <button id="btnCopyAll" title="현재 추천된 5묶음을 한 번에 복사">5묶음 전체 복사</button>
+        <button id="btnClear">기록 삭제</button>
+      </div>
+
+      <div class="grid" id="sets" aria-live="polite" aria-label="추천 번호 5묶음"></div>
+      <div class="hint" id="hint">아직 추천된 번호가 없습니다.</div>
+    </div>
+
+    <div class="row">
+      <div class="card">
+        <h2 style="margin:0; font-size:14px;">사용 방법</h2>
+        <p class="sub" style="margin-top:8px;">
+          1) <b>5묶음 추천</b>을 누르세요.<br/>
+          2) 각 묶음 우측의 <b>복사</b>로 개별 복사하거나, <b>5묶음 전체 복사</b>로 한 번에 복사할 수 있습니다.<br/>
+          3) 추천은 무작위이며 당첨을 보장하지 않습니다.
+        </p>
+      </div>
+
+      <div class="card history">
+        <h2>최근 추천 기록 (최대 10회)</h2>
+        <ul id="history"></ul>
+        <div class="footer">브라우저 로컬 저장소에 저장됩니다.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== 유틸 =====
+    function nowTimeString() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    // 1~45 중 6개 중복 없이 뽑기 (Fisher–Yates)
+    function pickOneSet() {
+      const nums = Array.from({ length: 45 }, (_, i) => i + 1);
+      for (let i = nums.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [nums[i], nums[j]] = [nums[j], nums[i]];
+      }
+      return nums.slice(0, 6).sort((a, b) => a - b);
+    }
+
+    function pickFiveSets() {
+      return Array.from({ length: 5 }, () => pickOneSet());
+    }
+
+    function rangeClass(n) {
+      if (n <= 10) return "r1";
+      if (n <= 20) return "r2";
+      if (n <= 30) return "r3";
+      if (n <= 40) return "r4";
+      return "r5";
+    }
+
+    function formatFiveSets(sets) {
+      // 복사 텍스트 형식: 1) 1,2,3,4,5,6\n2) ...
+      return sets.map((s, i) => `${i + 1}) ${s.join(", ")}`).join("\n");
+    }
+
+    // ===== 저장 =====
+    const LS_KEY = "lotto_history_5sets_v1";
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+    function saveHistory(items) {
+      localStorage.setItem(LS_KEY, JSON.stringify(items));
+    }
+
+    // ===== DOM =====
+    const btnPick = document.getElementById("btnPick");
+    const btnCopyAll = document.getElementById("btnCopyAll");
+    const btnClear = document.getElementById("btnClear");
+
+    const setsEl = document.getElementById("sets");
+    const hintEl = document.getElementById("hint");
+    const statusEl = document.getElementById("status");
+    const historyEl = document.getElementById("history");
+
+    let current = null; // 5묶음
+    let history = loadHistory();
+
+    function setStatus(text) {
+      statusEl.textContent = text;
+    }
+
+    function renderOneSet(setNumbers, index) {
+      const wrap = document.createElement("div");
+      wrap.className = "set-card";
+
+      const head = document.createElement("div");
+      head.className = "set-head";
+
+      const title = document.createElement("div");
+      title.className = "set-title";
+      title.textContent = `세트 ${index + 1}`;
+
+      const copyBtn = document.createElement("button");
+      copyBtn.textContent = "복사";
+      copyBtn.title = "이 묶음만 클립보드로 복사";
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(setNumbers.join(", "));
+          setStatus("개별 복사 완료");
+          hintEl.textContent = `세트 ${index + 1}을(를) 복사했습니다: ${setNumbers.join(", ")}`;
+        } catch {
+          setStatus("복사 실패");
+          hintEl.textContent = "복사 권한이 없어 실패했습니다. 번호를 직접 선택해서 복사하세요.";
+        }
+      });
+
+      head.appendChild(title);
+      head.appendChild(copyBtn);
+
+      const balls = document.createElement("div");
+      balls.className = "balls";
+      setNumbers.forEach((n) => {
+        const b = document.createElement("div");
+        b.className = `ball ${rangeClass(n)}`;
+        b.textContent = n;
+        balls.appendChild(b);
+      });
+
+      wrap.appendChild(head);
+      wrap.appendChild(balls);
+      return wrap;
+    }
+
+    function renderFiveSets(sets) {
+      setsEl.innerHTML = "";
+      sets.forEach((s, i) => setsEl.appendChild(renderOneSet(s, i)));
+      hintEl.textContent = "추천 완료. 개별 복사 또는 전체 복사를 사용하세요.";
+    }
+
+    function renderHistory() {
+      historyEl.innerHTML = "";
+      if (history.length === 0) {
+        const li = document.createElement("li");
+        li.style.justifyContent = "center";
+        li.style.color = "var(--muted)";
+        li.textContent = "기록이 없습니다.";
+        historyEl.appendChild(li);
+        return;
+      }
+
+      history.forEach((item) => {
+        const li = document.createElement("li");
+
+        const top = document.createElement("div");
+        top.className = "history-top";
+
+        const label = document.createElement("div");
+        label.style.fontSize = "13px";
+        label.style.fontWeight = "800";
+        label.textContent = "5묶음";
+
+        const time = document.createElement("div");
+        time.className = "history-time";
+        time.textContent = item.time;
+
+        top.appendChild(label);
+        top.appendChild(time);
+
+        const setsWrap = document.createElement("div");
+        setsWrap.className = "history-sets";
+
+        item.sets.forEach((setNums, idx) => {
+          const line = document.createElement("div");
+          line.className = "history-set";
+
+          const tag = document.createElement("span");
+          tag.style.color = "var(--muted)";
+          tag.style.fontSize = "12px";
+          tag.style.minWidth = "42px";
+          tag.textContent = `${idx + 1})`;
+
+          line.appendChild(tag);
+
+          setNums.forEach((n) => {
+            const m = document.createElement("div");
+            m.className = `mini ${rangeClass(n)}`;
+            m.textContent = n;
+            line.appendChild(m);
+          });
+
+          setsWrap.appendChild(line);
+        });
+
+        li.appendChild(top);
+        li.appendChild(setsWrap);
+        historyEl.appendChild(li);
+      });
+    }
+
+    function addToHistory(sets) {
+      const entry = { sets, time: nowTimeString() };
+      history = [entry, ...history].slice(0, 10);
+      saveHistory(history);
+      renderHistory();
+    }
+
+    // ===== 이벤트 =====
+    btnPick.addEventListener("click", () => {
+      current = pickFiveSets();
+      setStatus("추천됨");
+      renderFiveSets(current);
+      addToHistory(current);
+    });
+
+    btnCopyAll.addEventListener("click", async () => {
+      if (!current) {
+        setStatus("복사 실패");
+        hintEl.textContent = "먼저 5묶음을 추천받으셔야 합니다.";
+        return;
+      }
+      const text = formatFiveSets(current);
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatus("전체 복사 완료");
+        hintEl.textContent = "5묶음 전체를 클립보드에 복사했습니다.";
+      } catch {
+        setStatus("복사 실패");
+        hintEl.textContent = "복사 권한이 없어 실패했습니다. 아래 번호를 직접 선택해서 복사하세요.";
+      }
+    });
+
+    btnClear.addEventListener("click", () => {
+      history = [];
+      saveHistory(history);
+      renderHistory();
+      setStatus("기록 삭제");
+      hintEl.textContent = "기록을 삭제했습니다. 다시 추천받을 수 있습니다.";
+    });
+
+    // 초기 렌더
+    renderHistory();
+  </script>
 </body>
 </html>
